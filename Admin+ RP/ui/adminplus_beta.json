@@ -1007,13 +1007,29 @@
 		"controls": [
 			{ "intro@adminplus_beta.intro": {} },
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
-			{ "cards@adminplus_beta.cards": {} },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"cards": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "rows@adminplus_beta.rows": {} }
+					"collection_name": "adminplus_list_cards",
+					"factory": { "name": "adminplus_list_cards_factory", "control_name": "adminplus_beta.cards" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§a§u§t§m') = #title_text)) and ((#title_text - '§c§h§m§d') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
+			{
+				"rows": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_list_rows",
+					"factory": { "name": "adminplus_list_rows_factory", "control_name": "adminplus_beta.rows_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§a§u§t§m') = #title_text)) and ((#title_text - '§c§h§m§d') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -1137,13 +1153,29 @@
 				}
 			},
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
-			{ "wides@adminplus_beta.wides": {} },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"wides": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "tiles@adminplus_beta.tiles": {} }
+					"collection_name": "adminplus_tile_wides",
+					"factory": { "name": "adminplus_tile_wides_factory", "control_name": "adminplus_beta.wides" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§q§u§a§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
+			{
+				"tiles": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_tile_tiles",
+					"factory": { "name": "adminplus_tile_tiles_factory", "control_name": "adminplus_beta.tiles_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§q§u§a§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -1441,18 +1473,46 @@
 		"anchor_from": "top_left",
 		"anchor_to": "top_left",
 		"controls": [
-			{ "tabs@adminplus_beta.log_tabs": {} },
+			{
+				"tabs": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_log_tabs",
+					"factory": { "name": "adminplus_log_tabs_factory", "control_name": "adminplus_beta.log_tabs" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§t§i§m§e') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
 			{ "tab_gap": { "type": "panel", "size": [ "100%", 3 ] } },
-			{ "pills@adminplus_beta.log_pills": {} },
+			{
+				"pills": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_log_pills",
+					"factory": { "name": "adminplus_log_pills_factory", "control_name": "adminplus_beta.log_pills" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§t§i§m§e') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
 			{ "pill_gap": { "type": "panel", "size": [ "100%", 2 ] } },
 			{ "intro@adminplus_beta.intro": {} },
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"rows": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "rows@adminplus_beta.log_rows": {} }
+					"collection_name": "adminplus_log_rows",
+					"factory": { "name": "adminplus_log_rows_factory", "control_name": "adminplus_beta.log_rows_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§t§i§m§e') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -1796,13 +1856,29 @@
 		"controls": [
 			{ "banner@adminplus_beta.guard_banner": {} },
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
-			{ "cards@adminplus_beta.guard_cards": {} },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"cards": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "rows@adminplus_beta.rows": {} }
+					"collection_name": "adminplus_guard_cards",
+					"factory": { "name": "adminplus_guard_cards_factory", "control_name": "adminplus_beta.guard_cards" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§g§h§s§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
+			{
+				"rows": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_guard_rows",
+					"factory": { "name": "adminplus_guard_rows_factory", "control_name": "adminplus_beta.rows_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§g§h§s§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -2179,13 +2255,29 @@
 		"controls": [
 			{ "banner@adminplus_beta.automod_banner": {} },
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
-			{ "cards@adminplus_beta.automod_cards": {} },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"cards": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "rows@adminplus_beta.rows": {} }
+					"collection_name": "adminplus_automod_cards",
+					"factory": { "name": "adminplus_automod_cards_factory", "control_name": "adminplus_beta.automod_cards" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§a§u§t§m') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§c§h§m§d') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
+			{
+				"rows": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_automod_rows",
+					"factory": { "name": "adminplus_automod_rows_factory", "control_name": "adminplus_beta.rows_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§a§u§t§m') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§c§h§m§d') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -2445,13 +2537,29 @@
 		"controls": [
 			{ "banner@adminplus_beta.chat_banner": {} },
 			{ "padding": { "type": "panel", "size": [ "100%", 4 ] } },
-			{ "cards@adminplus_beta.chat_cards": {} },
 			{
-				"wrapping_panel": {
-					"type": "panel",
+				"cards": {
+					"type": "stack_panel",
+					"orientation": "vertical",
 					"size": [ "100%", "100%c" ],
-					"controls": [
-						{ "rows@adminplus_beta.rows": {} }
+					"collection_name": "adminplus_chat_cards",
+					"factory": { "name": "adminplus_chat_cards_factory", "control_name": "adminplus_beta.chat_cards" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§c§h§m§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§a§u§t§m') = #title_text)))", "target_property_name": "#collection_length" }
+					]
+				}
+			},
+			{
+				"rows": {
+					"type": "stack_panel",
+					"orientation": "vertical",
+					"size": [ "100%", "100%c" ],
+					"collection_name": "adminplus_chat_rows",
+					"factory": { "name": "adminplus_chat_rows_factory", "control_name": "adminplus_beta.rows_panel" },
+					"bindings": [
+						{ "binding_name": "#title_text", "binding_type": "global" },
+						{ "binding_type": "view", "source_property_name": "(0 + (((((((not ((#title_text - '§b§e§t§a') = #title_text)) and (not ((#title_text - '§c§h§m§d') = #title_text))) and ((#title_text - '§m§c§e') = #title_text)) and ((#title_text - '§q§u§a§d') = #title_text)) and ((#title_text - '§t§i§m§e') = #title_text)) and ((#title_text - '§g§h§s§d') = #title_text)) and ((#title_text - '§a§u§t§m') = #title_text)))", "target_property_name": "#collection_length" }
 					]
 				}
 			}
@@ -2494,5 +2602,29 @@
 		"$frame_content": "server_form.custom_multiline_form_panel",
 		"$frame_size": [ "90% - 8px", "100% - 8px" ],
 		"$frame_max_size": [ "100%", "100%" ]
+	},
+
+	"rows_panel": {
+		"type": "panel",
+		"size": [ "100%", "100%c" ],
+		"controls": [
+			{ "rows@adminplus_beta.rows": {} }
+		]
+	},
+
+	"tiles_panel": {
+		"type": "panel",
+		"size": [ "100%", "100%c" ],
+		"controls": [
+			{ "tiles@adminplus_beta.tiles": {} }
+		]
+	},
+
+	"log_rows_panel": {
+		"type": "panel",
+		"size": [ "100%", "100%c" ],
+		"controls": [
+			{ "rows@adminplus_beta.log_rows": {} }
+		]
 	}
 }

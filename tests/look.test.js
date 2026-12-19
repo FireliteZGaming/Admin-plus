@@ -11,6 +11,7 @@ import { automodHubScreen } from "../Admin+ BP/scripts/features/automodUI.js"
 import { chatModerationScreen } from "../Admin+ BP/scripts/features/chatcheck.js"
 import { setSetting, resetSetting } from "../Admin+ BP/scripts/core/settings.js"
 import { botsOn, botLevel } from "../Admin+ BP/scripts/core/botcheck.js"
+import { ChestForm } from "../Admin+ BP/scripts/core/chestUI.js"
 
 const plainText = s => String(s ?? "").replace(/§./g, "")
 import { panelsOf, shownFor, evaluate, visibleExpr } from "./jsonui.js"
@@ -122,6 +123,76 @@ console.log("\n— the pack draws one look per menu title —")
     }
     check("each Beta menu is drawn in Admin+'s own frame",
         panels.filter(p => p.name.startsWith("beta_")).map(p => p.base), ["adminplus_beta.list_form", "adminplus_beta.log_form", "adminplus_beta.tile_form", "adminplus_beta.guard_form", "adminplus_beta.automod_form", "adminplus_beta.chat_form"])
+}
+
+console.log("\n— a frame's lists are made only when it shows —")
+{
+    // The lag when /items opened (first reported 2026-11-18). Admin+'s six
+    // frames are part of every form, hidden unless the title asks for one,
+    // and the 14 button lists in them were part of every form too, each with
+    // room for a copy of every button. Counted, /items came to 30,564 pieces.
+    // Now each list sits in an empty list of 0 or 1 whose length is its own
+    // frame's title rule as a number, so only the frame that shows has lists.
+    const frameRule = Object.fromEntries(panelsOf(FORM.long_form.controls).filter(p => p.name.startsWith("beta_")).map(p => [p.base.split(".")[1], p.expr]))
+    const hosts = []
+    for (const [name, def] of Object.entries(LOOK)) {
+        if (!name.endsWith("_scroll")) continue
+        const frame = `${name.replace("_scroll", "")}_form`
+        for (const entry of def.controls) {
+            const [key, body] = Object.entries(entry)[0]
+            if (body.factory) hosts.push({ frame, key, body, rule: body.bindings[1].source_property_name })
+        }
+    }
+    check("13 lists in six frames, each made on demand", hosts.map(h => `${h.frame}/${h.key}`),
+        ["list_form/cards", "list_form/rows", "tile_form/wides", "tile_form/tiles", "log_form/tabs", "log_form/pills", "log_form/rows",
+         "guard_form/cards", "guard_form/rows", "automod_form/cards", "automod_form/rows", "chat_form/cards", "chat_form/rows"])
+    check("each one counts its own frame's title rule, word for word", hosts.filter(h => h.rule !== `(0 + ${frameRule[h.frame]})`).map(h => `${h.frame}/${h.key}`), [])
+    // The game's own shape for a list that makes one kind of thing.
+    check("each reads the title and is as tall as what it holds",
+        hosts.filter(h => h.body.type !== "stack_panel" || JSON.stringify(h.body.size) !== '["100%","100%c"]'
+            || JSON.stringify(h.body.bindings[0]) !== '{"binding_name":"#title_text","binding_type":"global"}' || h.body.bindings[1].binding_type !== "view"
+            || h.body.bindings[1].target_property_name !== "#collection_length").map(h => h.key), [])
+    check("no two share a collection or a factory name",
+        [new Set(hosts.map(h => h.body.collection_name)).size, new Set(hosts.map(h => h.body.factory.name)).size], [13, 13])
+    // Every button list of ours is reached through one of them, and no other way.
+    const made = hosts.map(h => h.body.factory.control_name.replace("adminplus_beta.", ""))
+    const inside = made.flatMap(n => [n, ...((LOOK[n]?.controls ?? []).map(c => Object.keys(c)[0].split("@")[1]?.replace("adminplus_beta.", "")).filter(Boolean))])
+    const lists = Object.entries(LOOK).filter(([, c]) => c?.collection_name === "form_buttons" && c.factory).map(([n]) => n)
+    const reached = new Set([...inside, ...inside.flatMap(n => (LOOK[n]?.controls ?? []).map(c => Object.keys(c)[0].split("@")[1]?.replace("adminplus_beta.", "")))])
+    check("every button list is made through one of them", lists.filter(n => !reached.has(n)), [])
+    // Placed as a child (`name@adminplus_beta.list`) anywhere but in what a host makes.
+    const placed = []
+    const walk = (node, where) => {
+        if (Array.isArray(node)) return node.forEach(n => walk(n, where))
+        if (!node || typeof node !== "object") return
+        for (const [key, value] of Object.entries(node)) {
+            const target = key.split("@")[1]?.replace("adminplus_beta.", "")
+            if (lists.includes(target) && !inside.includes(where) && where !== "tiles") placed.push(`${where} places ${target}`)
+            walk(value, where)
+        }
+    }
+    for (const [name, def] of Object.entries(LOOK)) walk(def, name)
+    check("and none sits in a frame directly any more", placed, [])
+
+    const player = { id: "lists", name: "Lists", sendMessage() {} }
+    const counted = title => hosts.filter(h => evaluate(h.rule, { "#title_text": title })).map(h => `${h.frame}/${h.key}`)
+    const values = [...new Set(hosts.flatMap(h => ["", "Shop", "2026", "Inventory§m§c§e", lookTitle("x"), lookTitle("x", { tiles: true }), lookTitle("x", { logs: true })]
+        .map(title => evaluate(h.rule, { "#title_text": title }))))].sort()
+    check("a rule counts 0 or 1, never more", values, [0, 1])
+    for (const size of ["small", "large", "big"]) {
+        await new ChestForm(size).title("Admin items").show(player)
+        check(`a ${size} chest makes no list`, counted(titleOf(lastForm())), [])
+    }
+    for (const title of ["Shop", "", "2026", "§b§lMy server§r", "JavaScript REPL"])
+        check(`nor does another add-on's menu called "${title.replace(/§/g, "&")}"`, counted(title), [])
+    setBeta(true)
+    await confirm(player, hubTitle("ranks", "Sure?"), "Really?")
+    check("a yes or no makes the list frame's two", counted(titleOf(lastForm())), ["list_form/cards", "list_form/rows"])
+    await menu(player, { title: hubTitle("ranks", "Staff panel"), layout: "tiles", buttons: [{ text: "One", tile: tile("players", "Players", "x"), run() {} }] })
+    check("tiles make the tile frame's two", counted(titleOf(lastForm())), ["tile_form/wides", "tile_form/tiles"])
+    setBeta(false)
+    await confirm(player, hubTitle("ranks", "Sure?"), "Really?")
+    check("and Minecraft menus make none", counted(titleOf(lastForm())), [])
 }
 
 console.log("\n— the Beta frames are all there —")
@@ -278,7 +349,7 @@ console.log("\n— a Profile card above the /menu tiles —")
     const scroll = panelsOf(LOOK.tile_scroll.controls)
     // 3.1.6 put the wide row (setup's button in /admin) between them.
     check("the tile frame starts with the card, then the body, the wide row and the tiles",
-        scroll.map(p => p.name), ["profile", "intro", "padding", "wides", "wrapping_panel"])
+        scroll.map(p => p.name), ["profile", "intro", "padding", "wides", "tiles"])
     const withCard = "§bMenu" + BETA_LOOK + TILES + PROFILE
     const without = "§bAdmin" + BETA_LOOK + TILES
     const shows = (expr, title) => evaluate(expr, { "#title_text": title })
@@ -313,7 +384,7 @@ console.log("\n— the Logs timeline frame —")
 
     const scroll = panelsOf(LOOK.log_scroll.controls)
     check("tabs, then pills, then the body, then the timeline",
-        scroll.map(p => p.name), ["tabs", "tab_gap", "pills", "pill_gap", "intro", "padding", "wrapping_panel"])
+        scroll.map(p => p.name), ["tabs", "tab_gap", "pills", "pill_gap", "intro", "padding", "rows"])
     const shown = (control, text) => evaluate(visibleExpr(control), { "#form_button_text": text })
     const where = text => [["tab", LOOK.log_tab], ["pill", LOOK.log_pill], ["row", LOOK.log_row]].filter(([, c]) => shown(c, text)).map(([k]) => k)
     for (const [what, text, expected] of [
@@ -370,7 +441,7 @@ console.log("\n— Bot Guard's own frame —")
         [lookTitle("x", { tiles: true, guard: "on" }), lookTitle("x", { logs: true, guard: "on" })].some(t => t.includes(GUARD)), false)
 
     const scroll = panelsOf(LOOK.guard_scroll.controls)
-    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "wrapping_panel"])
+    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "rows"])
     const banner = Object.fromEntries(LOOK.guard_banner.controls.map(c => Object.entries(c)[0]).map(([k, v]) => [k.split("@")[0], v]))
     const emblem = Object.fromEntries(LOOK.guard_emblem.controls.map(c => Object.entries(c)[0]))
     check("the banner holds the shield, Bot Guard's status and its pill",
@@ -464,7 +535,7 @@ console.log("\n— Automod's own frame —")
         [lookTitle("x", { tiles: true, automod: "on" }), lookTitle("x", { logs: true, automod: "on" }), lookTitle("x", { guard: "on", automod: "on" })].some(t => t.includes(AUTOMOD)), false)
 
     const scroll = panelsOf(LOOK.automod_scroll.controls)
-    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "wrapping_panel"])
+    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "rows"])
     const banner = controlsOf(LOOK.automod_banner)
     const emblem = controlsOf(LOOK.automod_emblem)
     check("the banner holds the eye, Automod's status and its pill",
@@ -537,7 +608,7 @@ console.log("\n— Chat Moderation's own frame —")
     check("never with tiles or the Logs timeline",
         [lookTitle("x", { tiles: true, chat: "on" }), lookTitle("x", { logs: true, chat: "on" })].some(t => t.includes(CHATMOD)), false)
     const scroll = panelsOf(LOOK.chat_scroll.controls)
-    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "wrapping_panel"])
+    check("a banner, then the cards, then the rows", scroll.map(p => p.name), ["banner", "padding", "cards", "rows"])
     const banner = controlsOf(LOOK.chat_banner)
     const emblem = controlsOf(LOOK.chat_emblem)
     check("the banner holds the bubble, the status and its pill",
@@ -659,7 +730,7 @@ console.log("\n— each card shows once, above the rows —")
     check("they stand side by side, a quarter of the width each",
         [LOOK.cards.type, LOOK.cards.orientation, LOOK.card_slot.size[0]], ["stack_panel", "horizontal", "25%"])
     check("under the body text and above the rows",
-        LOOK.list_scroll.controls.map(c => Object.keys(c)[0].split("@")[0]), ["intro", "padding", "cards", "wrapping_panel"])
+        LOOK.list_scroll.controls.map(c => Object.keys(c)[0].split("@")[0]), ["intro", "padding", "cards", "rows"])
     const cardButton = LOOK["card_button@adminplus_beta.dark_content_button"]
     check("a card presses like the game's own form button", cardButton.$pressed_button_name, "button.form_button_click")
     check("and knows which button of the list it is",
@@ -996,9 +1067,11 @@ console.log("\n— a menu builds only the layout that shows (3.1.7) —")
     // Every Admin+ menu carries every layout it might draw (six for buttons,
     // four for fields) and hides all but one. Before 3.1.7 each hidden copy
     // built every button too. The game's own pattern is a length bound only
-    // while visible. The three chest grids are NOT counted since 3.1.8: their
-    // count binding built no cells in game, so they have fixed sizes again
-    // (tests/enderchest.test.js), and the stall on /items stayed either way.
+    // while visible. That did not stop /items lagging: what does is not making
+    // a hidden frame's lists at all (3.1.11, above). The three chest grids are
+    // NEVER counted: a count binding emptied every chest in 3.1.7 and again in
+    // the 3.1.10 test build, and /items lagged with zero cells both times.
+    // They keep fixed sizes (tests/enderchest.test.js, CLAUDE.md item 7).
     const files = ["adminplus_beta.json", "adminplus_ui.json", "server_form.json"]
     const lengths = []
     const walk = (node, file) => {

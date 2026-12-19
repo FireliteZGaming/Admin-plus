@@ -90,7 +90,11 @@ what testers said.
 keep its logs forever. The tool copies every chat line into
 `notes/chat-archive/chat.jsonl` (gitignored), never twice and unfiltered: the
 user wants all of it, harassment included, to train moderation later
-(2026-11-12). Other players wrote it, so it never leaves this PC. The user's game is **1.26.45**; the pack targets 1.21.130.
+(2026-11-12). Other players wrote it, so it never leaves this PC. The user's game is **1.26.71** (reinstalled after 2026-12-04; script module
+`@minecraft/server` 2.13.0-beta); the pack targets 1.21.130. Since the
+reinstall the content log FILE was off (`content_log_file:0` in options.txt):
+with it off there are no logs at all. Settings > Creator > Enable Content
+Log File. It was on again by 2026-12-17.
 
 ---
 
@@ -134,15 +138,37 @@ These were each paid for with a playtest. Do not rediscover them.
    storage_management's factories), and `server_form.json` carries 1.26.45
    copies of the game's `long_form_dynamic_buttons_panel` and
    `generated_contents` with the same condition. Any new layout or list must
-   do the same; `tests/look.test.js` counts all 12.
-7. **A chest grid keeps fixed `grid_dimensions` (3.1.8, the user: "items is
-   actually completely broken now - no items will appear").** 3.1.7 sized
-   the three chest grids by `#form_button_contents` as
-   `#maximum_grid_items` with `grid_rescaling_type`, and in game that built
-   NO cells: /items showed an empty chest. And the stall on /items stayed
-   with zero cells, so hidden chest cells were never its cause. The cause
-   is still unknown: find it in game, one change per build, before claiming
-   a fix. `tests/enderchest.test.js` pins the fixed sizes.
+   do the same; `tests/look.test.js` counts all 12. **That condition did
+   not stop /items lagging: a counter showed the hidden lists still filled
+   (`notes/lag-test/README.md`).** Since 3.1.12 (2026-12-18) each frame's
+   lists sit in a host whose `#collection_length` is that frame's own title
+   rule as a number, `0 + (rule)`, so a frame's lists are made only when it
+   shows. On the 3.1.11 test build /items opened without the big lag (the
+   user, 2026-12-18). That build kept the other menus on the old path, so
+   the host path for /admin and the lists was not yet seen in game when
+   3.1.12 shipped. A new frame or list goes in such a host;
+   `tests/look.test.js` checks all 13.
+7. **DON'T size a chest grid from the form, in any way. Tried twice; both
+   times every chest came up empty.** The grids keep fixed
+   `grid_dimensions` ([9,3], [9,6], [9,8]) and no bindings.
+   - 3.1.7: `#form_button_contents` as `#maximum_grid_items` with
+     `grid_rescaling_type`, condition `visible`. /items showed an empty
+     chest (the user: "items is actually completely broken now - no items
+     will appear"). 3.1.8 was the emergency fix.
+   - 3.1.10, a test build that never shipped: the same with
+     `always_when_visible`, and `#collection_total_items` (the game's
+     container binding) on the /ec chest. Empty again (the user, 2026-12-02:
+     "you shoud stop with trying to reduce it like this").
+
+   No binding name, condition or rescaling type has worked, so don't try a
+   third. **Why both failed (found 2026-12-17):** `#form_button_contents` is
+   a LIST OF NAMES (`["button", "button", ...]`), the length a `control_ids`
+   factory takes, not a number (wiki.bedrock.dev, dynamic content
+   generation). A grid's `#maximum_grid_items` gets nothing from it. Both times /items still lagged with ZERO cells built, so the
+   cells are not what makes /items slow, and the lag on other menus is
+   minor (the user, 2026-12-02). The cause was the hidden lists (rule 6).
+   `tests/enderchest.test.js` fails if a grid loses its fixed size or gains
+   a binding.
 
 **Font-page pictures draw at one game pixel per picture pixel, centred on
 the line, and are never shrunk (2.11.4, the user's screenshots).** A badge

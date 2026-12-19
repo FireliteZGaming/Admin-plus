@@ -22,6 +22,25 @@ tag, same file, only the claim about it changes.
 
 ---
 
+## 3.1.12 — 2026-12-18
+
+**/items, /invsee and /ec open without the big lag: a menu now builds only the lists of the look it is drawn in. GitHub only.**
+
+The user, 2026-12-18, after opening /items on the test build: "the major lag on the items itself when opening seems to be gone". They asked for it as a mandatory update, to go out as soon as it can. First reported on 2026-11-18 ("there is lag when you open /items and /invsee"), five days after Admin+ got its own look.
+
+- **What was slow, as counted.** Every menu carried every way Admin+ can draw one, hidden: six frames holding 14 button lists, and each list has room for its own copy of every button. One button came to 511 interface pieces, where the game's own menu needs 25. /items sends 54 buttons, so it came to about 30,600 pieces and showed none of those frames. A menu of 6 buttons came to about 6,000, which is why it only lagged a little. In 2.10, before the new look, /items was about 4,900.
+- **Why 3.1.7 didn't help.** It told the hidden lists to fill only while they show (`"binding_condition": "visible"`). Nobody had measured whether the game waits before it fills them the first time.
+- **The change.** The frames stay as they were, but their button lists (14, in 13 places) each sit in an empty list of 0 or 1 whose length is that frame's own title rule, read as a number: `0 + (true or false)`. So a list is made only in the frame that shows. It is all in `Admin+ RP/ui/adminplus_beta.json`; `server_form.json`, the chest and every script are as they were in 3.1.9.
+- **Counted, worst case:** /items 30,564 to 4,311 pieces; /ec 39,762 to 4,761; /admin 6,036 to 3,753; a 24-row Admin+ menu 15,234 to 5,268; another add-on's 24-row menu, while Admin+ is on, 15,234 to 3,561. Before Admin+'s own look (2.10), /items came to 4,941.
+- **Seen in game, on the 3.1.11 test build (2026-12-17).** /items opened without the big lag. That build kept every other menu on the old way on purpose, to compare the two, so those menus still opened with a slight delay. 3.1.12 builds every Admin+ menu the new way, and that part hasn't been seen in game yet.
+- The chest layout (`adminplus_ui.json`) is untouched, and its grids keep their fixed sizes. So is the game's own list, so other add-ons' menus look as they always did.
+- Not part of this: settings pages still carry four copies of each field.
+- Tests: `tests/look.test.js` works out from the pack's own rules which lists each title makes: only the shown frame's for every Admin+ menu, none for a chest or another add-on's menu, and never more than one of each. 77 suites, all green.
+- 3.1.10 and 3.1.11 were test builds and were never released.
+- **To check in game:** /admin shows its six tiles, a long list (Players or Logs) shows every row and scrolls, /automod shows its two cards, and a world on Minecraft menus still shows the game's own list.
+
+---
+
 ## 3.1.9 — 2026-11-27
 
 **A Dev Team section in Ranks, a permanent Developer tag, /automod in its own look, yellow join and leave lines, and death messages with display names. GitHub only.**
